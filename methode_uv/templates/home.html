@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord — Cabinet Médical{% endblock %}
+{% block page_crumb %}Tableau de bord{% endblock %}
+
+{% block content %}
+<!-- Clinical Welcome Hero -->
+<section class="hero-clinical">
+    <div class="hero-content row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="hero-eyebrow">
+                <i class="bi bi-activity"></i>
+                <span>CENTRE MÉDICAL · GESTION INTÉGRÉE</span>
+            </div>
+            <h1 class="fw-bold mb-2" style="font-size: clamp(1.55rem, 2.5vw, 2.1rem); letter-spacing: -0.025em;">
+                Bienvenue dans votre espace clinique
+            </h1>
+            <p class="mb-0" style="color: rgba(255, 255, 255, 0.78); max-width: 600px; font-size: 0.96rem;">
+                Supervisez vos consultations en temps réel, gérez les dossiers patients et coordonnez vos praticiens depuis une interface unifiée.
+            </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a href="{% url 'patient_create' %}" class="btn btn-light fw-semibold px-3 py-2 rounded-3" style="color: #0b192c;">
+                <i class="bi bi-person-plus-fill me-1 text-primary"></i>Nouveau Patient
+            </a>
+            <a href="{% url 'appointment_create' %}" class="btn btn-teal px-3 py-2 rounded-3">
+                <i class="bi bi-calendar-plus-fill me-1"></i>Prendre RDV
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 4 KPI Cards -->
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="clinical-card clinical-card-hover kpi-card kpi-teal h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="kpi-label mb-1">Équipe Médicale</div>
+                    <div class="kpi-value">{{ total_doctors }}</div>
+                    <div class="text-muted small mt-1">{{ specialties_count }} spécialités actives</div>
+                </div>
+                <div class="kpi-icon-well">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'doctor_list' %}" class="kpi-footer-link" style="color: var(--accent-teal);">
+                Voir les médecins <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="clinical-card clinical-card-hover kpi-card kpi-azure h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="kpi-label mb-1">Dossiers Patients</div>
+                    <div class="kpi-value">{{ total_patients }}</div>
+                    <div class="text-muted small mt-1">Fiches vérifiées (CIN)</div>
+                </div>
+                <div class="kpi-icon-well">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'patient_list' %}" class="kpi-footer-link" style="color: var(--accent-azure);">
+                Gérer les patients <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="clinical-card clinical-card-hover kpi-card kpi-indigo h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="kpi-label mb-1">Total Rendez-vous</div>
+                    <div class="kpi-value">{{ total_appointments }}</div>
+                    <div class="text-muted small mt-1">{{ confirmed_appointments }} confirmé(s)</div>
+                </div>
+                <div class="kpi-icon-well">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'appointment_list' %}" class="kpi-footer-link" style="color: var(--accent-indigo);">
+                Ouvrir le planning <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="clinical-card clinical-card-hover kpi-card kpi-amber h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="kpi-label mb-1">En attente</div>
+                    <div class="kpi-value">{{ pending_appointments }}</div>
+                    <div class="text-muted small mt-1">À confirmer</div>
+                </div>
+                <div class="kpi-icon-well">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+            <a href="{% url 'appointment_list' %}" class="kpi-footer-link" style="color: var(--accent-amber);">
+                Traiter les demandes <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content Grid -->
+<section class="row g-4">
+    <!-- Prochains Rendez-vous -->
+    <div class="col-lg-8">
+        <div class="clinical-card h-100 overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="kpi-icon-well" style="width:36px;height:36px;font-size:1rem;background:var(--accent-teal-soft);color:var(--accent-teal);border-radius:10px;">
+                        <i class="bi bi-clock-history"></i>
+                    </span>
+                    <div>
+                        <h5 class="fw-bold mb-0 fs-6">Prochains Rendez-vous</h5>
+                        <div class="text-muted" style="font-size: 0.78rem;">Consultations planifiées à venir</div>
+                    </div>
+                </div>
+                <a href="{% url 'appointment_list' %}" class="btn btn-soft-secondary btn-sm">
+                    Tout voir
+                </a>
+            </div>
+
+            {% if upcoming_appointments %}
+            <div class="table-responsive">
+                <table class="table clinical-table">
+                    <thead>
+                        <tr>
+                            <th>Créneau</th>
+                            <th>Patient</th>
+                            <th>Praticien</th>
+                            <th>Statut</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rdv in upcoming_appointments %}
+                        <tr>
+                            <td class="text-nowrap">
+                                <div class="fw-bold text-dark" style="font-size: 0.86rem;">{{ rdv.appointment_date|date:"d/m/Y" }}</div>
+                                <span class="code-chip mt-1" style="font-size: 0.73rem; padding: 0.18rem 0.45rem;">
+                                    <i class="bi bi-clock"></i>{{ rdv.appointment_date|date:"H:i" }} · {{ rdv.duration_minutes }}m
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-initials avatar-azure" style="width:34px;height:34px;font-size:0.78rem;">
+                                        {{ rdv.patient.first_name|slice:":1"|upper }}{{ rdv.patient.last_name|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold" style="font-size: 0.86rem;">{{ rdv.patient.get_full_name|default:rdv.patient.username }}</div>
+                                        <div class="text-muted text-truncate" style="max-width: 140px; font-size:0.74rem;">{{ rdv.reason }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" style="font-size: 0.85rem;">Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</div>
+                                <div class="text-muted" style="font-size:0.74rem;">
+                                    {% for spec in rdv.doctor.specialties.all|slice:":1" %}{{ spec.name }}{% endfor %}
+                                </div>
+                            </td>
+                            <td class="text-nowrap">
+                                <span class="status-pill status-{{ rdv.status }}" style="font-size: 0.74rem; padding: 0.28rem 0.65rem;">
+                                    {{ rdv.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex gap-1">
+                                    {% if rdv.status != 'CONFIRMED' %}
+                                    <form method="post" action="{% url 'appointment_update_status' rdv.pk 'CONFIRMED' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-icon-action confirm" title="Confirmer">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    {% if rdv.status != 'CANCELLED' %}
+                                    <form method="post" action="{% url 'appointment_update_status' rdv.pk 'CANCELLED' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-icon-action cancel" title="Annuler">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-calendar2-x fs-1 d-block mb-2 opacity-50"></i>
+                <p class="mb-2">Aucun rendez-vous à venir pour le moment.</p>
+                <a href="{% url 'appointment_create' %}" class="btn btn-teal btn-sm">Planifier maintenant</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Médecins de garde -->
+    <div class="col-lg-4">
+        <div class="clinical-card h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="kpi-icon-well" style="width:36px;height:36px;font-size:1rem;background:var(--accent-azure-soft);color:var(--accent-azure);border-radius:10px;">
+                        <i class="bi bi-heart-pulse"></i>
+                    </span>
+                    <div>
+                        <h5 class="fw-bold mb-0 fs-6">Médecins de garde</h5>
+                        <div class="text-muted" style="font-size: 0.78rem;">Praticiens disponibles</div>
+                    </div>
+                </div>
+                <a href="{% url 'doctor_list' %}" class="btn btn-soft-secondary btn-sm">Tous</a>
+            </div>
+
+            <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+                {% for doc in doctors %}
+                <div class="p-2 px-3 rounded-3 border bg-white d-flex align-items-center justify-content-between gap-2" style="border-color: var(--border-subtle) !important;">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <div class="avatar-initials avatar-teal">
+                            {{ doc.first_name|slice:":1"|upper }}{{ doc.last_name|slice:":1"|upper }}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-bold text-truncate" style="font-size: 0.9rem;">
+                                Dr. {{ doc.get_full_name|default:doc.username }}
+                            </div>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                {% for spec in doc.specialties.all %}
+                                    <span class="spec-badge" style="font-size:0.68rem;padding:0.15rem 0.45rem;">{{ spec.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'appointment_create' %}?doctor={{ doc.id }}" class="btn btn-sm btn-soft-secondary flex-shrink-0" title="Réserver avec ce médecin" style="font-size:0.76rem;padding:0.3rem 0.6rem;">
+                        RDV
+                    </a>
+                </div>
+                {% empty %}
+                <p class="text-muted small text-center my-4">Aucun médecin enregistré.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Planning des Rendez-vous — Cabinet Médical{% endblock %}
+{% block page_crumb %}Planning des Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="letter-spacing: -0.02em;">Planning des Rendez-vous</h2>
+        <p class="text-muted mb-0">Suivi des consultations, statuts et ordonnances PDF</p>
+    </div>
+    <a href="{% url 'appointment_create' %}" class="btn btn-teal">
+        <i class="bi bi-calendar-plus-fill me-1"></i>Nouveau Rendez-vous
+    </a>
+</div>
+
+<!-- Search & Status Filter Chips -->
+<div class="filter-toolbar">
+    <div class="search-input-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="apptSearch" class="form-control" placeholder="Filtrer par patient, médecin ou motif...">
+    </div>
+
+    <div class="d-flex flex-wrap gap-2" id="statusFilters">
+        <button type="button" class="filter-chip active" data-status="ALL">
+            Tous ({{ total_count }})
+        </button>
+        <button type="button" class="filter-chip" data-status="CONFIRMED">
+            Confirmés ({{ confirmed_count }})
+        </button>
+        <button type="button" class="filter-chip" data-status="PENDING">
+            En attente ({{ pending_count }})
+        </button>
+        <button type="button" class="filter-chip" data-status="CANCELLED">
+            Annulés ({{ cancelled_count }})
+        </button>
+    </div>
+</div>
+
+<div class="clinical-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table clinical-table">
+            <thead>
+                <tr>
+                    <th>Date & Heure</th>
+                    <th>Patient</th>
+                    <th>Médecin</th>
+                    <th>Motif</th>
+                    <th>Ordonnance</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rdv in appointments %}
+                <tr class="appt-row"
+                    data-status="{{ rdv.status }}"
+                    data-search="{{ rdv.patient.get_full_name|default:rdv.patient.username|lower }} {{ rdv.doctor.get_full_name|default:rdv.doctor.username|lower }} {{ rdv.reason|lower }}">
+                    <td>
+                        <div class="fw-bold text-dark">{{ rdv.appointment_date|date:"d M Y" }}</div>
+                        <span class="code-chip mt-1">
+                            <i class="bi bi-clock"></i>{{ rdv.appointment_date|date:"H:i" }} · {{ rdv.duration_minutes }} min
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="avatar-initials avatar-azure">
+                                {{ rdv.patient.first_name|slice:":1"|upper }}{{ rdv.patient.last_name|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-semibold">{{ rdv.patient.get_full_name|default:rdv.patient.username }}</div>
+                                <div class="text-muted font-mono-code" style="font-size: 0.75rem;">CIN {{ rdv.patient.national_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</div>
+                        <div class="text-muted" style="font-size: 0.76rem;">Ordre N° {{ rdv.doctor.license_number }}</div>
+                    </td>
+                    <td style="max-width: 240px;">{{ rdv.reason }}</td>
+                    <td>
+                        {% if rdv.prescription %}
+                            <a href="{{ rdv.prescription.url }}" target="_blank" class="code-chip text-decoration-none" style="background: var(--accent-teal-soft); color: var(--accent-teal); border-color: rgba(13,148,136,0.2);">
+                                <i class="bi bi-file-earmark-pdf-fill"></i>Ordonnance
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-pill status-{{ rdv.status }}">
+                            {{ rdv.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if rdv.status != 'CONFIRMED' %}
+                            <form method="post" action="{% url 'appointment_update_status' rdv.pk 'CONFIRMED' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-icon-action confirm" title="Confirmer ce rendez-vous">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if rdv.status != 'CANCELLED' %}
+                            <form method="post" action="{% url 'appointment_update_status' rdv.pk 'CANCELLED' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-icon-action cancel" title="Annuler ce rendez-vous">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-calendar2-x fs-1 d-block mb-2 opacity-50"></i>
+                        Aucun rendez-vous enregistré pour le moment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const searchInput = document.getElementById("apptSearch");
+    const chips = document.querySelectorAll("#statusFilters .filter-chip");
+    const rows = document.querySelectorAll(".appt-row");
+    let activeStatus = "ALL";
+
+    function filterAppts() {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        rows.forEach(row => {
+            const matchesText = row.dataset.search.includes(q);
+            const matchesStatus = activeStatus === "ALL" || row.dataset.status === activeStatus;
+            row.style.display = (matchesText && matchesStatus) ? "" : "none";
+        });
+    }
+
+    if (searchInput) searchInput.addEventListener("input", filterAppts);
+    chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            chips.forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            activeStatus = chip.dataset.status;
+            filterAppts();
+        });
+    });
+})();
+</script>
+{% endblock %}

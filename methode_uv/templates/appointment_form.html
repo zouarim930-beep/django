@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Planifier un Rendez-vous — Cabinet Médical{% endblock %}
+{% block page_crumb %}Nouveau Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="mb-3">
+            <a href="{% url 'appointment_list' %}" class="text-decoration-none text-muted small fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i>Retour au planning des rendez-vous
+            </a>
+        </div>
+
+        <div class="clinical-card form-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="kpi-icon-well" style="background: var(--accent-teal-soft); color: var(--accent-teal);">
+                    <i class="bi bi-calendar-plus-fill"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-1">Planifier un Rendez-vous</h4>
+                    <p class="text-muted small mb-0">Associez un praticien, un patient et un créneau disponible</p>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-3 small">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="form-section-title">1. Praticien & Patient</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Médecin traitant *</label>
+                        {{ form.doctor }}
+                        {% if form.doctor.errors %}<div class="text-danger small mt-1">{{ form.doctor.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Patient concerné *</label>
+                        {{ form.patient }}
+                        {% if form.patient.errors %}<div class="text-danger small mt-1">{{ form.patient.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-section-title">2. Horaire & Détails cliniques</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold small">Date & Heure du Rendez-vous *</label>
+                        {{ form.appointment_date }}
+                        <div class="form-text">Le créneau doit être fixé dans le futur.</div>
+                        {% if form.appointment_date.errors %}<div class="text-danger small mt-1">{{ form.appointment_date.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold small">Durée estimée (minutes)</label>
+                        {{ form.duration_minutes }}
+                        {% if form.duration_minutes.errors %}<div class="text-danger small mt-1">{{ form.duration_minutes.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Motif de consultation *</label>
+                        {{ form.reason }}
+                        {% if form.reason.errors %}<div class="text-danger small mt-1">{{ form.reason.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Ordonnance / Pièce jointe (PDF uniquement, optionnel)</label>
+                        {{ form.prescription }}
+                        {% if form.prescription.errors %}<div class="text-danger small mt-1">{{ form.prescription.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{% url 'appointment_list' %}" class="btn btn-soft-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-teal px-4">
+                        <i class="bi bi-calendar-check me-1"></i>Confirmer le rendez-vous
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

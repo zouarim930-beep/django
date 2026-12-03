@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Dossiers Patients — Cabinet Médical{% endblock %}
+{% block page_crumb %}Dossiers Patients{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="letter-spacing: -0.02em;">Dossiers Patients</h2>
+        <p class="text-muted mb-0">Répertoire sécurisé des patients enregistrés ({{ patients|length }} dossier{{ patients|length|pluralize }})</p>
+    </div>
+    <a href="{% url 'patient_create' %}" class="btn btn-teal">
+        <i class="bi bi-person-plus-fill me-1"></i>Enregistrer un Patient
+    </a>
+</div>
+
+<div class="filter-toolbar">
+    <div class="search-input-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="patientSearch" class="form-control" placeholder="Rechercher par nom, CIN ou téléphone...">
+    </div>
+</div>
+
+<div class="clinical-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table clinical-table" id="patientsTable">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>N° CIN</th>
+                    <th>Téléphone</th>
+                    <th>Date de naissance</th>
+                    <th>Inscrit le</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pat in patients %}
+                <tr class="patient-row"
+                    data-search="{{ pat.get_full_name|default:pat.username|lower }} {{ pat.national_id }} {{ pat.phone }}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-initials avatar-indigo">
+                                {{ pat.first_name|slice:":1"|upper }}{{ pat.last_name|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-bold">{{ pat.get_full_name|default:pat.username }}</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">{{ pat.email|default:"Sans email" }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="code-chip"><i class="bi bi-person-vcard"></i>{{ pat.national_id }}</span></td>
+                    <td><span class="code-chip"><i class="bi bi-telephone"></i>{{ pat.phone }}</span></td>
+                    <td>{{ pat.birth_date|date:"d M Y" }}</td>
+                    <td class="text-muted small">{{ pat.date_joined|date:"d/m/Y" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'appointment_create' %}?patient={{ pat.id }}" class="btn btn-soft-secondary btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i>Nouveau RDV
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-people fs-1 d-block mb-2 opacity-50"></i>
+                        Aucun patient enregistré pour le moment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const searchInput = document.getElementById("patientSearch");
+    const rows = document.querySelectorAll(".patient-row");
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        rows.forEach(row => {
+            row.style.display = row.dataset.search.includes(q) ? "" : "none";
+        });
+    });
+})();
+</script>
+{% endblock %}

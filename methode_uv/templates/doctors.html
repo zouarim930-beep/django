@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Équipe Médicale — Cabinet Médical{% endblock %}
+{% block page_crumb %}Équipe Médicale{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="letter-spacing: -0.02em;">Équipe Médicale</h2>
+        <p class="text-muted mb-0">Consultez nos praticiens certifiés et réservez une consultation par spécialité</p>
+    </div>
+    <a href="/admin/AccountApp/doctor/add/" target="_blank" class="btn btn-teal">
+        <i class="bi bi-plus-circle me-1"></i>Ajouter un médecin
+    </a>
+</div>
+
+<!-- Search & Specialty Filter Chips -->
+<div class="filter-toolbar">
+    <div class="search-input-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="doctorSearch" class="form-control" placeholder="Rechercher un médecin, n° ordre...">
+    </div>
+
+    <div class="d-flex flex-wrap gap-2" id="specialtyFilters">
+        <button type="button" class="filter-chip active" data-spec="all">
+            Toutes ({{ doctors|length }})
+        </button>
+        {% for spec in specialties %}
+        <button type="button" class="filter-chip" data-spec="{{ spec.name|lower }}">
+            {{ spec.name }}
+        </button>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Doctors Grid -->
+<div class="row g-4" id="doctorsGrid">
+    {% for doc in doctors %}
+    <div class="col-md-6 col-xl-4 doctor-card-item"
+         data-name="{{ doc.get_full_name|default:doc.username|lower }} {{ doc.license_number|lower }}"
+         data-specs="{% for s in doc.specialties.all %}{{ s.name|lower }} {% endfor %}">
+        <div class="clinical-card clinical-card-hover h-100 p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="avatar-initials avatar-lg avatar-teal">
+                    {{ doc.first_name|slice:":1"|upper }}{{ doc.last_name|slice:":1"|upper }}
+                </div>
+                <div class="min-w-0">
+                    <h5 class="fw-bold mb-1 text-truncate">Dr. {{ doc.get_full_name|default:doc.username }}</h5>
+                    <span class="code-chip">
+                        <i class="bi bi-patch-check-fill text-success"></i>Ordre N° {{ doc.license_number }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="text-muted text-uppercase fw-bold mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+                    Spécialités médicales
+                </div>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for spec in doc.specialties.all %}
+                        <span class="spec-badge">{{ spec.name }}</span>
+                    {% empty %}
+                        <span class="spec-badge">Médecine Générale</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                <span class="text-muted small text-truncate">
+                    <i class="bi bi-envelope me-1"></i>{{ doc.email|default:"contact@cabinet.tn" }}
+                </span>
+                <a href="{% url 'appointment_create' %}?doctor={{ doc.id }}" class="btn btn-teal btn-sm flex-shrink-0">
+                    <i class="bi bi-calendar-plus me-1"></i>Réserver
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="clinical-card p-5 text-center text-muted">
+            <i class="bi bi-person-x fs-1 d-block mb-2 opacity-50"></i>
+            Aucun médecin enregistré pour le moment.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const searchInput = document.getElementById("doctorSearch");
+    const chips = document.querySelectorAll("#specialtyFilters .filter-chip");
+    const cards = document.querySelectorAll(".doctor-card-item");
+    let activeSpec = "all";
+
+    function filterDoctors() {
+        const query = (searchInput.value || "").trim().toLowerCase();
+        cards.forEach(card => {
+            const nameMatch = card.dataset.name.includes(query) || card.dataset.specs.includes(query);
+            const specMatch = activeSpec === "all" || card.dataset.specs.includes(activeSpec);
+            card.style.display = (nameMatch && specMatch) ? "" : "none";
+        });
+    }
+
+    if (searchInput) searchInput.addEventListener("input", filterDoctors);
+    chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            chips.forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            activeSpec = chip.dataset.spec;
+            filterDoctors();
+        });
+    });
+})();
+</script>
+{% endblock %}

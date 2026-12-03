@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau Patient — Cabinet Médical{% endblock %}
+{% block page_crumb %}Nouveau Patient{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="mb-3">
+            <a href="{% url 'patient_list' %}" class="text-decoration-none text-muted small fw-semibold">
+                <i class="bi bi-arrow-left me-1"></i>Retour aux dossiers patients
+            </a>
+        </div>
+
+        <div class="clinical-card form-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="kpi-icon-well" style="background: var(--accent-azure-soft); color: var(--accent-azure);">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-1">Enregistrer un Nouveau Patient</h4>
+                    <p class="text-muted small mb-0">Créez un dossier patient sécurisé avec contrôle d'identité</p>
+                </div>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-3 small">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="form-section-title">1. Identité du patient</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Prénom *</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Nom *</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Numéro de CIN (8 chiffres) *</label>
+                        {{ form.national_id }}
+                        {% if form.national_id.errors %}<div class="text-danger small mt-1">{{ form.national_id.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Date de Naissance *</label>
+                        {{ form.birth_date }}
+                        <div class="form-text">Doit être antérieure à aujourd'hui.</div>
+                        {% if form.birth_date.errors %}<div class="text-danger small mt-1">{{ form.birth_date.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-section-title">2. Coordonnées de contact</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Téléphone (8 chiffres) *</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Adresse Email</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{% url 'patient_list' %}" class="btn btn-soft-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-teal px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Enregistrer le dossier
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
